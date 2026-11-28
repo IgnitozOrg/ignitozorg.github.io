@@ -9,6 +9,7 @@ Ignitoz website, an SPA landing page for presenting the project and linking to c
 - Type: SPA landing page
 - Architecture: [Architecture](docs/architecture.md)
 - Technical stack: [Stack](docs/stack.md)
+- Testing: [Testing](docs/testing.md)
 - Deployment: [Deployment](docs/deployment.md)
 
 ## Development
