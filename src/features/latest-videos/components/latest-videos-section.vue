@@ -29,7 +29,11 @@ const hasError = computed(() => status.value === "error");
     </div>
 
     <div v-if="isLoading" class="latest-videos__grid" aria-label="Cargando videos recientes">
-      <div v-for="item in 4" :key="item" class="latest-videos__tile latest-videos__tile--loading">
+      <div
+        v-for="item in 4"
+        :key="item"
+        class="latest-videos__tile latest-videos__tile--loading loading-shimmer"
+      >
         <span class="latest-videos__loading-mark" aria-hidden="true"></span>
       </div>
     </div>

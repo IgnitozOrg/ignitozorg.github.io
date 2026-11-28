@@ -16,6 +16,7 @@
 }
 
 .btn--accent {
+  border: 0;
   padding: 0.82rem 1.1rem;
   font-size: 0.95rem;
   background: var(--landing-accent);

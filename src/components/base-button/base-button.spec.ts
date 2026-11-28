@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import BaseButton from "./base-button.vue";
 
@@ -16,6 +16,20 @@ describe("BaseButton", () => {
       props: { href: "https://example.com" },
     });
     expect(wrapper.find("a").attributes("href")).toBe("https://example.com");
+  });
+
+  it("renders a native action button when no href is provided", async () => {
+    const onClick = vi.fn();
+    const wrapper = mount(BaseButton, {
+      attrs: { onClick },
+      slots: { default: "Reintentar" },
+    });
+
+    const button = wrapper.get("button");
+    expect(button.attributes("type")).toBe("button");
+    expect(button.text()).toBe("Reintentar");
+    await button.trigger("click");
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
   it("uses accent variant by default", () => {

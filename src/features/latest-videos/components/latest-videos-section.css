@@ -63,11 +63,9 @@
 .latest-videos__tile--loading {
   min-width: 0;
   min-height: 0;
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
   background: rgba(77, 77, 77, 0.5);
   backdrop-filter: blur(2px);
   text-decoration: none;
@@ -158,24 +156,6 @@
   line-height: normal;
 }
 
-.latest-videos__tile--loading {
-  isolation: isolate;
-}
-
-.latest-videos__tile--loading::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.08) 50%,
-    transparent 100%
-  );
-  transform: translateX(-100%);
-  animation: latest-videos-shimmer 1.4s ease-in-out infinite;
-}
-
 .latest-videos__loading-mark {
   width: 89px;
   height: 89px;
@@ -203,12 +183,6 @@
 
 .latest-videos__message-detail {
   color: rgba(247, 247, 247, 0.72);
-}
-
-@keyframes latest-videos-shimmer {
-  to {
-    transform: translateX(100%);
-  }
 }
 
 @media (min-width: 761px) {

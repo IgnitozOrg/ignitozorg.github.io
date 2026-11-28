@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+declare const __IGNITOZ_SERVICES_ORIGIN__: string;
+
 interface ImportMetaEnv {
   readonly VITE_YOUTUBE_API_KEY?: string;
 }

@@ -14,6 +14,9 @@ describe("HomePage", () => {
           LatestVideosSection: {
             template: '<section class="latest-videos-section-stub" />',
           },
+          OpenSpecPublicationsSection: {
+            template: '<section class="publications-section-stub" />',
+          },
         },
       },
     });
@@ -21,7 +24,9 @@ describe("HomePage", () => {
     const links = wrapper.findAll("a.base-button-stub");
 
     expect(wrapper.text()).toContain("IA, herramientas, código, modelos e innovación");
-    expect(wrapper.find(".latest-videos-section-stub").exists()).toBe(true);
+    expect(wrapper.find(".latest-videos-section-stub + .publications-section-stub").exists()).toBe(
+      true,
+    );
     expect(links.map((link) => link.attributes("href"))).toEqual([
       "https://www.youtube.com/@Ignitoz?sub_confirmation=1",
       "https://www.youtube.com/@Ignitoz",

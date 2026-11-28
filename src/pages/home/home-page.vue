@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BaseButton from "../../components/base-button/base-button.vue";
 import { LatestVideosSection } from "../../features/latest-videos";
+import OpenSpecPublicationsSection from "../../features/openspec-community-publications/components/open-spec-publications-section/open-spec-publications-section.vue";
 </script>
 
 <template>
@@ -51,6 +52,7 @@ import { LatestVideosSection } from "../../features/latest-videos";
       </section>
 
       <LatestVideosSection />
+      <OpenSpecPublicationsSection />
     </main>
   </div>
 </template>
