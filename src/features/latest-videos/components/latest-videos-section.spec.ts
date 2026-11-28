@@ -24,6 +24,7 @@ const videos = [
     url: "https://www.youtube.com/watch?v=video-2",
   },
 ];
+const channelVideosUrl = "https://www.youtube.com/@Ignitoz/videos";
 
 describe("LatestVideosSection", () => {
   beforeEach(() => {
@@ -35,9 +36,9 @@ describe("LatestVideosSection", () => {
 
     const wrapper = mount(LatestVideosSection);
 
-    expect(wrapper.find("h2").text()).toBe("Últimos videos");
-    expect(wrapper.find('[aria-label="Cargando videos recientes"]').exists()).toBe(true);
-    expect(wrapper.findAll(".latest-videos__tile--loading")).toHaveLength(4);
+    expect(wrapper.get("h2").text()).toBe("Últimos videos");
+    const loading = wrapper.get('[aria-label="Cargando videos recientes"]');
+    expect(loading.element.childElementCount).toBe(4);
   });
 
   it("renders fetched thumbnails and links to the corresponding YouTube videos", async () => {
@@ -46,16 +47,19 @@ describe("LatestVideosSection", () => {
     const wrapper = mount(LatestVideosSection);
     await flushPromises();
 
-    const links = wrapper.findAll("a.latest-videos__tile");
-    const images = wrapper.findAll("img.latest-videos__thumbnail");
-
-    expect(links).toHaveLength(2);
-    expect(links[0]?.attributes("href")).toBe("https://www.youtube.com/watch?v=video-1");
-    expect(links[0]?.attributes("target")).toBe("_blank");
-    expect(links[0]?.attributes("rel")).toBe("noopener noreferrer");
-    expect(images[0]?.attributes("src")).toBe("https://img.youtube.com/video-1/maxres.jpg");
-    expect(images[0]?.attributes("alt")).toBe("Ignitoz video one");
-    expect(images[1]?.attributes("src")).toBe("https://img.youtube.com/video-2/maxres.jpg");
+    expect(wrapper.findAll("a[href]").map((link) => link.attributes("href"))).toEqual([
+      channelVideosUrl,
+      ...videos.map(({ url }) => url),
+    ]);
+    for (const { title, url, thumbnailUrl } of videos) {
+      const link = wrapper.get(`a[aria-label="Ver ${title} en YouTube"]`);
+      expect(link.attributes()).toMatchObject({
+        href: url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      });
+      expect(link.get(`img[alt="${title}"]`).attributes("src")).toBe(thumbnailUrl);
+    }
   });
 
   it("renders an empty state without fake video links", async () => {
@@ -65,8 +69,10 @@ describe("LatestVideosSection", () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain("Todavía no hay videos públicos recientes para mostrar.");
-    expect(wrapper.find("a.latest-videos__tile").exists()).toBe(false);
-    expect(wrapper.find("img.latest-videos__thumbnail").exists()).toBe(false);
+    expect(wrapper.findAll("a[href]").map((link) => link.attributes("href"))).toEqual([
+      channelVideosUrl,
+    ]);
+    expect(wrapper.find('img[alt]:not([alt=""])').exists()).toBe(false);
   });
 
   it("renders an understandable error state without fake video links", async () => {
@@ -77,7 +83,9 @@ describe("LatestVideosSection", () => {
 
     expect(wrapper.text()).toContain("No se pudieron cargar los últimos videos.");
     expect(wrapper.text()).toContain("YouTube API key is not configured.");
-    expect(wrapper.find("a.latest-videos__tile").exists()).toBe(false);
-    expect(wrapper.find("img.latest-videos__thumbnail").exists()).toBe(false);
+    expect(wrapper.findAll("a[href]").map((link) => link.attributes("href"))).toEqual([
+      channelVideosUrl,
+    ]);
+    expect(wrapper.find('img[alt]:not([alt=""])').exists()).toBe(false);
   });
 });

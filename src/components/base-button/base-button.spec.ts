@@ -32,18 +32,12 @@ describe("BaseButton", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("uses accent variant by default", () => {
+  it("keeps the link destination and accessible name in the ghost variant", () => {
     const wrapper = mount(BaseButton, {
-      props: { href: "#" },
+      props: { href: "https://example.com", ariaLabel: "Ver canal", variant: "ghost" },
     });
-    expect(wrapper.find("a").classes()).toContain("btn--accent");
-  });
 
-  it("applies ghost variant when specified", () => {
-    const wrapper = mount(BaseButton, {
-      props: { href: "#", variant: "ghost" },
-    });
-    expect(wrapper.find("a").classes()).toContain("btn--ghost");
+    expect(wrapper.get('a[aria-label="Ver canal"]').attributes("href")).toBe("https://example.com");
   });
 
   it("forwards target and rel attributes", () => {

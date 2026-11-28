@@ -8,19 +8,20 @@ const publishedAt = "2026-11-06T00:00:00.000Z";
 const fetchedAt = "2026-11-12T02:00:00.000Z";
 const item = { title, url, publishedAt, excerpt: "Un artículo sobre OpenSpec." };
 const payload = { items: [item], fetchedAt, stale: false };
+const readLink = `a[aria-label="Leer artículo: ${title}"]`;
 
 enableAutoUnmount(afterEach);
 afterEach(() => vi.unstubAllGlobals());
 
 describe("OpenSpecPublicationsSection", () => {
-  it("requests news on mount and shows the shared loading treatment", () => {
+  it("requests news on mount and shows a loading status with three decorative placeholders", () => {
     const fetcher = vi.fn().mockReturnValue(new Promise<Response>(() => undefined));
     vi.stubGlobal("fetch", fetcher);
 
     const wrapper = mount(OpenSpecPublicationsSection);
     expect(fetcher).toHaveBeenCalledOnce();
     expect(wrapper.get('[role="status"]').text()).toBe("Cargando publicaciones de OpenSpec…");
-    expect(wrapper.findAll(".loading-shimmer")).toHaveLength(3);
+    expect(wrapper.get('[aria-hidden="true"]').element.childElementCount).toBe(3);
     expect(wrapper.find("time").exists()).toBe(false);
   });
 
@@ -32,20 +33,25 @@ describe("OpenSpecPublicationsSection", () => {
 
     const wrapper = mount(OpenSpecPublicationsSection);
     await flushPromises();
-    expect(wrapper.get(".publications__consultation").text()).toBe("Última consulta: 12 nov 2026");
-    expect(wrapper.get(".publications__consultation time").attributes("datetime")).toBe(fetchedAt);
-    expect(wrapper.get("article h3").text()).toBe(title);
-    expect(wrapper.get("article time").text()).toBe("6 nov 2026");
-    expect(wrapper.get("article time").attributes("datetime")).toBe(publishedAt);
-    expect(wrapper.get(".publications__source").text()).toBe("dev.to");
-    expect(wrapper.get(".publications__excerpt").text()).toBe(item.excerpt);
+
+    const header = wrapper.get("header");
+    const consultationDate = header.get("time");
+    expect(header.text()).toContain("Última consulta: 12 nov 2026");
+    expect(consultationDate.attributes("datetime")).toBe(fetchedAt);
+
+    const article = wrapper.get("article");
+    const publicationDate = article.get("time");
+    expect(article.get("h3").text()).toBe(title);
+    expect(publicationDate.text()).toBe("6 nov 2026");
+    expect(publicationDate.attributes("datetime")).toBe(publishedAt);
+    expect(article.text()).toContain("dev.to");
+    expect(article.text()).toContain(item.excerpt);
     expect(wrapper.find('[role="status"]').exists()).toBe(false);
 
-    expect(wrapper.get(".publications__article-link").attributes()).toMatchObject({
+    expect(article.get(readLink).attributes()).toMatchObject({
       href: url,
       target: "_blank",
       rel: "noopener noreferrer",
-      "aria-label": `Leer artículo: ${title}`,
     });
   });
 
@@ -56,8 +62,9 @@ describe("OpenSpecPublicationsSection", () => {
     const wrapper = mount(OpenSpecPublicationsSection);
     await flushPromises();
 
-    expect(wrapper.get(".publications__article-link").attributes("href")).toBe(url);
-    expect(wrapper.find(".publications__excerpt").exists()).toBe(false);
+    const article = wrapper.get("article");
+    expect(article.get(readLink).attributes("href")).toBe(url);
+    expect(article.findAll("p").map((paragraph) => paragraph.text())).toEqual(["dev.to"]);
   });
 
   it.each([
@@ -72,7 +79,7 @@ describe("OpenSpecPublicationsSection", () => {
     expect(wrapper.get('[role="status"]').text()).toBe(
       "No hay publicaciones recientes de OpenSpec para mostrar.",
     );
-    expect(wrapper.get(".publications__consultation time").attributes("datetime")).toBe(fetchedAt);
+    expect(wrapper.get("header time").attributes("datetime")).toBe(fetchedAt);
     expect(wrapper.find("article").exists()).toBe(false);
   });
 
